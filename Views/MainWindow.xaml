@@ -1,0 +1,254 @@
+<Window x:Class="MultiBrowser.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="clr-namespace:MultiBrowser.Views"
+        mc:Ignorable="d"
+        Title="MultiBrowser" Height="800" Width="1300"
+        WindowStartupLocation="CenterScreen"
+        Background="White"
+        FontFamily="Segoe UI">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{StaticResource BgLightBrush}" BorderBrush="{StaticResource BorderLightBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="0,20,0,0">
+                <!-- Sidebar Header -->
+                <StackPanel DockPanel.Dock="Top" Margin="20,0,20,30">
+                    <TextBlock Text="🌐 MultiBrowser" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBlueBrush}"/>
+                </StackPanel>
+
+                <!-- Navigation -->
+                <StackPanel>
+                    <RadioButton Style="{StaticResource SidebarButton}" x:Name="ProfilesBtn" Content="📁  All profiles" IsChecked="True" Click="ProfilesBtn_Click"/>
+                    <RadioButton Style="{StaticResource SidebarButton}" Content="▶  Running"/>
+                    <RadioButton Style="{StaticResource SidebarButton}" Content="🏷  Tags" Visibility="Collapsed"/>
+                    
+                    <Separator Margin="15,10" Background="{StaticResource BorderLightBrush}"/>
+                    
+                    <RadioButton Style="{StaticResource SidebarButton}" x:Name="BrandsBtn" Content="🏷  Brands &amp; Reviews" Click="BrandsBtn_Click"/>
+                    <RadioButton Style="{StaticResource SidebarButton}" x:Name="ScriptsBtn" Content="📧  Email Scripts" Click="ScriptsBtn_Click"/>
+                    <RadioButton Style="{StaticResource SidebarButton}" x:Name="TrustpilotBtn" Content="⭐  Trustpilot" Click="TrustpilotBtn_Click"/>
+                    <RadioButton Style="{StaticResource SidebarButton}" x:Name="ProxiesBtn" Content="🔌  Proxies" Click="ProxiesBtn_Click"/>
+                    
+                    <Separator Margin="15,10" Background="{StaticResource BorderLightBrush}"/>
+                    <RadioButton Style="{StaticResource SidebarButton}" x:Name="WebDashboardBtn" Content="🌐  Web Dashboard" Click="WebDashboardBtn_Click" Foreground="{StaticResource PrimaryBlueBrush}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+    <Grid Grid.Column="1" Background="White">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/> <!-- Shared Header space if needed, but for now we swap entire view -->
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- PROFILES VIEW -->
+            <Grid x:Name="ProfilesPanel" Grid.RowSpan="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="70"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header Bar -->
+                <Grid Grid.Row="0" Margin="25,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="All profiles" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <Border CornerRadius="12" Background="#F3F4F6" Margin="15,0,0,0" Padding="8,2" VerticalAlignment="Center">
+                            <TextBlock x:Name="CountText" Text="0" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Search -->
+                        <Border CornerRadius="6" Background="#F3F4F6" Height="36" Width="300" Padding="10,0" Margin="0,0,15,0">
+                            <Grid>
+                                <TextBlock Text="Search profiles..." VerticalAlignment="Center" x:Name="SearchPlaceholder" 
+                                           Foreground="{StaticResource TextMuted}" Visibility="Visible" IsHitTestVisible="False"/>
+                                <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
+                                         TextChanged="SearchBox_TextChanged" GotFocus="SearchBox_GotFocus" LostFocus="SearchBox_LostFocus"/>
+                            </Grid>
+                        </Border>
+
+                        <Button Content="⚡ Quick Create" Padding="15,0" Height="36" Margin="0,0,10,0"
+                                Background="White" Foreground="{StaticResource PrimaryBlueBrush}"
+                                BorderBrush="{StaticResource PrimaryBlueBrush}" BorderThickness="1"
+                                FontWeight="SemiBold" Cursor="Hand" Click="QuickCreate_Click">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" 
+                                            BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button Content="+ NEW PROFILE" Padding="25,0" Height="36" MinWidth="140" Background="{StaticResource PrimaryBlueBrush}" 
+                                Foreground="White" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" Click="NewProfile_Click">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Table Header (Filter/Actions) -->
+                <Border Grid.Row="1" BorderBrush="{StaticResource BorderLightBrush}" BorderThickness="0,1,0,1" Height="50" Margin="25,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <CheckBox IsChecked="True" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,20,0">
+                            <TextBlock Text="Name" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                        </CheckBox>
+                    </StackPanel>
+                </Border>
+
+                <!-- Profiles List -->
+                <DataGrid Grid.Row="2" x:Name="ProfilesGrid" Margin="25,0,25,20" CellEditEnding="ProfilesGrid_CellEditEnding">
+                    <DataGrid.Columns>
+                        <!-- Row Checkbox + OS Icon + Name -->
+                        <DataGridTemplateColumn Header="Name" Width="220">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <CheckBox VerticalAlignment="Center" Margin="0,0,15,0"/>
+                                        <TextBlock Text="💻" Margin="0,0,10,0" VerticalAlignment="Center" Opacity="0.4" FontSize="14"/>
+                                        <TextBlock Text="{Binding Name}" FontWeight="Medium" VerticalAlignment="Center" FontSize="13"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Start Button Inline -->
+                        <DataGridTemplateColumn Header="" Width="110">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="▶ START" Style="{StaticResource StartBtnStyle}" Click="Start_Click" Tag="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="Proxy" Binding="{Binding Proxy}" Width="150" Foreground="{StaticResource TextSecondaryBrush}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="FontSize" Value="11"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        
+                        <!-- Status Badge -->
+                        <DataGridTemplateColumn Header="Status" Width="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border CornerRadius="4" BorderThickness="1" BorderBrush="{StaticResource BorderLightBrush}" 
+                                            Padding="8,2" HorizontalAlignment="Left" Background="White" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="150" Foreground="{StaticResource TextMuted}">
+                             <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="FontSize" Value="11"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Tags" Binding="{Binding Tag}" Width="150" Foreground="{StaticResource TextMuted}" IsReadOnly="False">
+                             <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="FontSize" Value="11"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                            <DataGridTextColumn.EditingElementStyle>
+                                <Style TargetType="TextBox">
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="FontSize" Value="11"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Background" Value="White"/>
+                                </Style>
+                            </DataGridTextColumn.EditingElementStyle>
+                        </DataGridTextColumn>
+                        
+                        <!-- Actions: Edit and Delete -->
+                        <DataGridTemplateColumn Header="Actions" Width="140">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                        <Button Content="✎ Edit" Margin="0,0,8,0" Click="Edit_Click" Tag="{Binding}"
+                                                Background="#F3F4F6" BorderThickness="0"
+                                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontWeight="SemiBold" 
+                                                Padding="10,4" Cursor="Hand">
+                                            <Button.Resources>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="CornerRadius" Value="4"/>
+                                                </Style>
+                                            </Button.Resources>
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="4">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Background" Value="#E5E7EB"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                        
+                                        <Button Content="🗑 Delete" Click="Delete_Click" Tag="{Binding}"
+                                                Background="#FEF2F2" BorderThickness="0"
+                                                Foreground="{StaticResource ErrorRedBrush}" FontSize="11" FontWeight="SemiBold"
+                                                Padding="10,4" Cursor="Hand">
+                                            <Button.Resources>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="CornerRadius" Value="4"/>
+                                                </Style>
+                                            </Button.Resources>
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}" CornerRadius="4">
+                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Background" Value="#FEE2E2"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+            
+            <!-- BRANDS VIEW -->
+            <views:BrandsView x:Name="BrandsPanel" Grid.RowSpan="2" Visibility="Collapsed"/>
+        </Grid>
+    </Grid>
+</Window>

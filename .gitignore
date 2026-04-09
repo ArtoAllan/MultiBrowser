@@ -1,0 +1,22 @@
+## Build output
+bin/
+obj/
+*.user
+
+## Logs
+*.log
+build.log
+build_debug.log
+build_err.log
+debug_bot.txt
+startup_log.txt
+final_check.txt
+final_check_2.txt
+
+## Visual Studio
+.vscode/
+.vs/
+*_wpftmp.csproj
+
+## Backup
+Baackup/
